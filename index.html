@@ -66,6 +66,24 @@ tr:hover td{background:#f7f9fb}
   .card{box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:#fff!important}
   .etiqueta{margin:0!important;position:absolute!important;left:0!important;top:0!important}
 }
+
+.etq-lt{width:100mm;height:60mm;background:#fff;border:1px solid #333;position:relative;overflow:hidden;display:flex;gap:4mm;padding:4mm;font-family:Arial,sans-serif;color:#111}
+.etq-lt .qr{width:38mm;height:38mm;flex-shrink:0}
+.etq-lt .info{flex:1;min-width:0}
+.etq-lt .prod{font-size:9px;color:#555;font-weight:700}
+.etq-lt .cod{font-size:15px;font-weight:900;word-break:break-all;line-height:1.1}
+.etq-lt .desc{font-size:11px;font-weight:700;line-height:1.2;margin-top:2mm;word-break:break-word}
+.etq-lt .qtd{font-size:12px;font-weight:900;margin-top:2mm}
+.etq-lt .obs{font-size:9px;color:#333;margin-top:1mm;word-break:break-word}
+#modalEtqLt{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999;padding:16px}
+#areaImpressaoLt{display:none}
+@media print{
+  @page{size:100mm 60mm;margin:0}
+  body.imprimindo-lt *{visibility:hidden!important}
+  body.imprimindo-lt #areaImpressaoLt, body.imprimindo-lt #areaImpressaoLt *{visibility:visible!important}
+  #areaImpressaoLt{display:block!important;position:absolute!important;left:0!important;top:0!important}
+  #areaImpressaoLt .etq-lt{border:0!important;margin:0!important;page-break-after:always;break-after:page}
+}
 </style></head><body>
 
 <div id="tela-login"><div class="login-card">
@@ -81,6 +99,7 @@ tr:hover td{background:#f7f9fb}
 <button id="abaCad" class="ativo" onclick="mostrar('cadastro')">📋 CADASTRO DE PRODUTOS</button>
 <button id="abaEtq" onclick="mostrar('etiqueta')">🏷️ ETIQUETA</button>
 <button id="abaHist" onclick="mostrar('historico')">🕒 HISTÓRICO DE IMPRESSÃO</button>
+<button id="abaLista" onclick="mostrar('lista')">📐 LISTA TÉCNICA</button>
 <button id="abaUsuarios" onclick="mostrar('usuarios')" style="display:none">👥 USUÁRIOS / ACESSOS</button>
 </nav>
 <main>
@@ -172,6 +191,40 @@ tr:hover td{background:#f7f9fb}
 <p class="hint">Somente impressões ficam registradas aqui. Cadastro, edição, exclusão, importação e exportação NÃO aparecem no histórico.</p>
 </div>
 </section>
+
+
+<section id="tela-lista" style="display:none">
+<div class="card"><h2>📐 Lista técnica de produto específico</h2>
+<p class="hint" style="margin-top:0">Escolha o produto cadastrado e monte a lista técnica dele. Cada item tem botão de etiqueta com QR Code.</p>
+<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
+<div><label>PRODUTO *<select id="lt_produto" onchange="trocarProdutoLista()"></select></label></div>
+<div><label>REVISÃO<input id="lt_revisao" class="mono" placeholder="Ex: REV 01"></label></div>
+<div><label>RESPONSÁVEL<input id="lt_responsavel" class="mono" placeholder="Ex: KENEDY"></label></div>
+</div>
+<div id="lt_infoProduto" class="hint"></div>
+<div style="display:grid;grid-template-columns:1fr 2fr 1fr 1fr 2fr;gap:10px;margin-top:14px">
+<div><label>CÓDIGO DO ITEM *<input id="lt_codigo" class="mono" placeholder="Ex: AUT1102..."></label></div>
+<div><label>DESCRIÇÃO DO ITEM *<input id="lt_descricao" class="mono" placeholder="Ex: PARAFUSO M6"></label></div>
+<div><label>QTD *<input id="lt_qtd" type="number" min="0" step="0.001" placeholder="1"></label></div>
+<div><label>UNIDADE<select id="lt_unidade"><option>UN</option><option>PC</option><option>KG</option><option>M</option><option>MM</option><option>L</option><option>CX</option><option>RL</option><option>JG</option></select></label></div>
+<div><label>APLICAÇÃO / OBSERVAÇÃO<input id="lt_obs" class="mono" placeholder="Ex: FIXAÇÃO DA TAMPA"></label></div>
+</div>
+<div class="btns"><button class="primary" id="btnSalvarLt" onclick="salvarItemLista()">➕ ADICIONAR ITEM</button><button class="ghost" onclick="cancelarEdicaoItemLista()">Limpar</button><button class="ghost" onclick="salvarCabecalhoLista()">💾 SALVAR CABEÇALHO</button><button class="ghost" onclick="exportarListaTecnica()">⬇ EXPORTAR CSV</button><button class="ghost" onclick="imprimirListaTecnica()">🖨 IMPRIMIR LISTA</button><button class="green" onclick="imprimirTodasEtiquetasLt()">🏷️ IMPRIMIR TODAS AS ETIQUETAS</button></div>
+<div class="backup-box"><b>📥 Importar lista técnica no padrão da planilha</b>
+<p class="hint" style="margin:4px 0">1ª linha = <b>CÓDIGO DO PRODUTO + DESCRIÇÃO</b> • 2ª linha = <b>CODIGO | MATERIAL | APLIC</b> • demais = <b>CODIGO | MATERIAL | APLIC (qtd)</b>. Se o produto não existir, ele é criado.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:8px 12px;cursor:pointer"><input type="checkbox" id="lt_substituir" style="width:auto;margin:0"> Substituir lista atual deste produto</label>
+<button class="green" onclick="document.getElementById('lt_importar').click()">📥 IMPORTAR PLANILHA (.XLSX / .CSV)</button><input type="file" id="lt_importar" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarListaTecnica(this)"></div>
+<p id="msgImportLt" class="hint"></p></div>
+<p id="msgLt" class="hint"></p>
+</div>
+<div class="card" style="margin-top:18px"><h2>🧩 Itens da lista técnica</h2>
+<div class="toolbar"><input id="buscaLt" placeholder="🔍 Buscar item..." oninput="renderListaTecnica()"><span class="count" id="countLt"></span></div>
+<div style="overflow-x:auto"><table><thead><tr><th>CÓDIGO</th><th>DESCRIÇÃO</th><th>QTD</th><th>UN</th><th>APLICAÇÃO / OBS</th><th>AÇÕES</th></tr></thead><tbody id="listaLt"></tbody></table></div>
+<div id="vazioLt" class="empty">Nenhum item nesta lista técnica ainda.</div>
+</div>
+</section>
+<div id="modalEtqLt"><div class="card" style="max-width:520px;width:100%"><h2>🏷️ Etiqueta do item</h2><div id="previewEtqLt" style="display:flex;justify-content:center"></div><div class="btns"><button class="primary" onclick="imprimirEtiquetaAtualLt()">🖨️ IMPRIMIR ETIQUETA</button><button class="ghost" onclick="fecharModalEtqLt()">Fechar</button></div><p class="hint">O QR Code carrega <b>código + descrição</b> do item. Ao bipar, o leitor lê: <span id="qrConteudoLt"></span></p></div></div>
+<div id="areaImpressaoLt"></div>
 
 <section id="tela-usuarios" style="display:none">
 <div class="card"><h2>👥 Cadastrar usuário</h2>
@@ -271,7 +324,9 @@ function salvarTudoAutomatico(){
   return Promise.all([
     salvarFirebase('cadastro_nc/produtos', produtos),
     salvarFirebase('cadastro_nc/historico_impressao', historico),
-    salvarFirebase('cadastro_nc/contador_etiqueta', parseInt(localStorage.getItem(KEY_NUM)||'9999',10))
+    salvarFirebase('cadastro_nc/contador_etiqueta', parseInt(localStorage.getItem(KEY_NUM)||'9999',10)),
+    salvarFirebase('cadastro_nc/usuarios', carregarUsuarios()),
+    salvarFirebase('cadastro_nc/listas_tecnicas', listasTecnicas)
   ]).then(()=>{ setStatusFirebase('🟢 Salvo automaticamente no Firebase', '#7CFC9A'); }).catch(()=>{ _pendenteAuto=true; });
 }
 function agendarAutoSave(){ _pendenteAuto=true; clearTimeout(_timerAuto); _timerAuto=setTimeout(salvarTudoAutomatico, 800); }
@@ -300,14 +355,14 @@ try{
 function mostrar(tela){
   try{
     telaAtual = tela;
-    const telas = {'cadastro':'tela-cadastro','etiqueta':'tela-etiqueta','historico':'tela-historico','usuarios':'tela-usuarios'};
+    const telas = {'cadastro':'tela-cadastro','etiqueta':'tela-etiqueta','historico':'tela-historico','usuarios':'tela-usuarios','lista':'tela-lista'};
     if(tela==='usuarios' && !temAcesso('usuarios')){ alert('⛔ Você não tem acesso a Usuários / Acessos.'); return; }
     if(tela==='cadastro' && !temAcesso('produtos')){ alert('⛔ Você não tem acesso a Cadastro de produtos.'); return; }
     if(tela==='etiqueta' && !temAcesso('etiqueta')){ alert('⛔ Você não tem acesso a Etiqueta.'); return; }
     if(tela==='historico' && !temAcesso('historico')){ alert('⛔ Você não tem acesso ao Histórico.'); return; }
     if(tela==='usuarios'){ try{ renderUsuarios(); }catch(e){} }
     Object.keys(telas).forEach(k=>{ const el=document.getElementById(telas[k]); if(el) el.style.display = (k===tela?'block':'none'); });
-    [['abaCad','cadastro'],['abaEtq','etiqueta'],['abaHist','historico'],['abaUsuarios','usuarios']].forEach(([id,t])=>{ const b=document.getElementById(id); if(b) b.classList.toggle('ativo', t===tela); });
+    [['abaCad','cadastro'],['abaEtq','etiqueta'],['abaHist','historico'],['abaUsuarios','usuarios'],['abaLista','lista']].forEach(([id,t])=>{ const b=document.getElementById(id); if(b) b.classList.toggle('ativo', t===tela); });
     if(tela==='etiqueta'){ try{ syncEtq(); }catch(e){ console.error('syncEtq falhou, mas a página abriu:', e); } }
     if(tela==='historico'){ try{ renderHist(); }catch(e){ console.error('renderHist falhou, mas a página abriu:', e); } }
     window.scrollTo(0,0);
@@ -429,7 +484,7 @@ garantirAdmin();
 function usuarioAtual(){ try{ const s=JSON.parse(sessionStorage.getItem(KEY_SESSAO)||'null'); if(!s) return null; return carregarUsuarios().find(u=>u.email===s.email && u.ativo!==false)||null; }catch(e){ return null; } }
 function temAcesso(chave){ const u=usuarioAtual(); if(!u) return false; if(u.admin) return true; return !!(u.permissoes && u.permissoes[chave]); }
 function nomeUsuarioAtual(){ try{ const u=usuarioAtual(); if(u) return (u.nome||u.email||'').trim().toUpperCase(); const s=JSON.parse(sessionStorage.getItem(KEY_SESSAO)||'null'); if(s && s.nome) return String(s.nome).trim().toUpperCase(); if(s && s.email) return String(s.email).trim().toUpperCase(); }catch(e){} return ''; }
-function aplicarPermissoesNaTela(){ const u=usuarioAtual(); if(!u) return; const el=$('usuarioLogado'); if(el) el.textContent='👤 '+(u.nome||u.email)+(u.admin?' • ADMIN':''); const mapa={abaCad:'produtos', abaEtq:'etiqueta', abaHist:'historico', abaUsuarios:'usuarios'}; Object.keys(mapa).forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display = temAcesso(mapa[id]) ? '' : 'none'; }); document.querySelectorAll('button[onclick="fazerBackupManual()"], button[onclick="toggleBackup()"]').forEach(b=>{ b.style.display = temAcesso('backup') ? '' : 'none'; }); }
+function aplicarPermissoesNaTela(){ const u=usuarioAtual(); if(!u) return; const el=$('usuarioLogado'); if(el) el.textContent='👤 '+(u.nome||u.email)+(u.admin?' • ADMIN':''); const mapa={abaCad:'produtos', abaEtq:'etiqueta', abaHist:'historico', abaUsuarios:'usuarios', abaLista:'produtos'}; Object.keys(mapa).forEach(id=>{ const b=document.getElementById(id); if(b) b.style.display = temAcesso(mapa[id]) ? '' : 'none'; }); document.querySelectorAll('button[onclick="fazerBackupManual()"], button[onclick="toggleBackup()"]').forEach(b=>{ b.style.display = temAcesso('backup') ? '' : 'none'; }); }
 function mostrarLogin(){ const l=$('tela-login'); if(l) l.style.display='flex'; const e=document.getElementById('topoSistema'); if(e) e.style.display='none'; const nav=document.querySelector('nav'); if(nav) nav.style.display='none'; const m=document.querySelector('main'); if(m) m.style.display='none'; }
 function esconderLogin(){ const l=$('tela-login'); if(l) l.style.display='none'; const e=document.getElementById('topoSistema'); if(e) e.style.display=''; const nav=document.querySelector('nav'); if(nav) nav.style.display=''; const m=document.querySelector('main'); if(m) m.style.display=''; }
 function fazerLogin(){ const email=($('login_email').value||'').trim().toLowerCase(), senha=$('login_senha').value||''; const msg=$('msgLogin'); const u=carregarUsuarios().find(x=>x.email===email); if(!u || u.senha!==hashSenha(senha)){ msg.textContent='⚠️ E-mail ou senha incorretos.'; return; } if(u.ativo===false){ msg.textContent='⚠️ Usuário desativado. Fale com o administrador.'; return; } sessionStorage.setItem(KEY_SESSAO, JSON.stringify({email:u.email, nome:u.nome, hora:Date.now()})); msg.textContent=''; $('login_senha').value=''; esconderLogin(); aplicarPermissoesNaTela(); if(temAcesso('produtos')) mostrar('cadastro'); else if(temAcesso('etiqueta')) mostrar('etiqueta'); else if(temAcesso('historico')) mostrar('historico'); else if(temAcesso('usuarios')) mostrar('usuarios'); }
@@ -622,6 +677,141 @@ function aplicarAjuste(){
   document.querySelectorAll('#etq .bc-box').forEach(b=>{ b.style.width=bcH+'mm'; b.style.height=bcH+'mm'; });
 }
 ['ctl_w','ctl_h','ctl_bc','ctl_font'].forEach(id=>$(id).addEventListener('input',aplicarAjuste));
+
+/* ---------- LISTA TÉCNICA ---------- */
+const KEY_LT='elgin_lista_tecnica_v1';
+let listasTecnicas={}; try{ listasTecnicas=JSON.parse(localStorage.getItem(KEY_LT)||'{}'); if(!listasTecnicas||typeof listasTecnicas!=='object'||Array.isArray(listasTecnicas)) listasTecnicas={}; }catch(e){ listasTecnicas={}; }
+let editandoItemLista=null, ultimoLtEnviado='', etiquetaAtualLt=null;
+function salvarListasTecnicas(){
+  try{ localStorage.setItem(KEY_LT, JSON.stringify(listasTecnicas)); }catch(e){}
+  const chave=JSON.stringify(listasTecnicas); if(chave===ultimoLtEnviado) return; ultimoLtEnviado=chave;
+  try{ if(typeof salvarFirebase==='function') salvarFirebase('cadastro_nc/listas_tecnicas', listasTecnicas); }catch(e){}
+}
+function produtoSelecionadoLista(){ return ($('lt_produto')||{}).value||''; }
+function cabecalhoLista(cod){ if(!listasTecnicas[cod]) listasTecnicas[cod]={revisao:'',responsavel:'',itens:[]}; if(!Array.isArray(listasTecnicas[cod].itens)) listasTecnicas[cod].itens=[]; return listasTecnicas[cod]; }
+function carregarSelectProdutosLista(){
+  const sel=$('lt_produto'); if(!sel) return; const atual=sel.value;
+  const lista=[...produtos].sort((a,b)=>String(a.descricao||'').localeCompare(String(b.descricao||'')));
+  sel.innerHTML='<option value="">— SELECIONE O PRODUTO —</option>'+lista.map(p=>`<option value="${p.codigo}">${p.codigo} — ${p.descricao||''}</option>`).join('');
+  if(atual && produtos.some(p=>p.codigo===atual)) sel.value=atual;
+  const cab=atual?cabecalhoLista(atual):null;
+  if($('lt_revisao')) $('lt_revisao').value=cab?cab.revisao||'':'';
+  if($('lt_responsavel')) $('lt_responsavel').value=cab?cab.responsavel||'':'';
+  const prod=produtos.find(p=>p.codigo===atual);
+  if($('lt_infoProduto')) $('lt_infoProduto').textContent=prod?('Produto: '+prod.codigo+' — '+prod.descricao):'Selecione um produto cadastrado para montar a lista técnica dele.';
+}
+function trocarProdutoLista(){ editandoItemLista=null; cancelarEdicaoItemLista(); carregarSelectProdutosLista(); renderListaTecnica(); }
+function salvarCabecalhoLista(){
+  const cod=produtoSelecionadoLista(); const msg=$('msgLt');
+  if(!cod){ msg.textContent='⚠️ Selecione o produto primeiro.'; msg.style.color='#d92d20'; return; }
+  const cab=cabecalhoLista(cod); cab.revisao=($('lt_revisao').value||'').trim().toUpperCase(); cab.responsavel=($('lt_responsavel').value||'').trim().toUpperCase();
+  salvarListasTecnicas(); msg.textContent='✅ Cabeçalho salvo: '+(cab.revisao||'—')+' • '+(cab.responsavel||'—'); msg.style.color='#1a9a4b';
+}
+function salvarItemLista(){
+  const msg=$('msgLt'); const cod=produtoSelecionadoLista();
+  if(!cod){ msg.textContent='⚠️ Selecione o produto primeiro.'; msg.style.color='#d92d20'; return; }
+  const codigo=($('lt_codigo').value||'').trim().toUpperCase(), descricao=($('lt_descricao').value||'').trim().toUpperCase();
+  const qtd=parseFloat(($('lt_qtd').value||'').replace(',','.')); const unidade=$('lt_unidade').value||'UN'; const obs=($('lt_obs').value||'').trim().toUpperCase();
+  if(!codigo||!descricao){ msg.textContent='⚠️ Preencha CÓDIGO e DESCRIÇÃO do item.'; msg.style.color='#d92d20'; return; }
+  if(!(qtd>0)){ msg.textContent='⚠️ Informe a quantidade (maior que zero).'; msg.style.color='#d92d20'; return; }
+  const cab=cabecalhoLista(cod); cab.revisao=($('lt_revisao').value||'').trim().toUpperCase(); cab.responsavel=($('lt_responsavel').value||'').trim().toUpperCase();
+  if(editandoItemLista!==null){
+    const it=cab.itens[editandoItemLista]; if(!it){ msg.textContent='⚠️ Item não encontrado. Recarregue.'; return; }
+    Object.assign(it,{codigo,descricao,qtd,unidade,obs}); msg.textContent='✅ Item atualizado: '+descricao;
+  } else {
+    cab.itens.push({id:Date.now()+'_'+Math.floor(Math.random()*1000),codigo,descricao,qtd,unidade,obs});
+    msg.textContent='✅ Item adicionado: '+descricao;
+  }
+  msg.style.color='#1a9a4b'; salvarListasTecnicas(); cancelarEdicaoItemLista(); renderListaTecnica();
+}
+function cancelarEdicaoItemLista(){ editandoItemLista=null; ['lt_codigo','lt_descricao','lt_qtd','lt_obs'].forEach(id=>{ if($(id)) $(id).value=''; }); if($('lt_unidade')) $('lt_unidade').value='UN'; const b=$('btnSalvarLt'); if(b) b.textContent='➕ ADICIONAR ITEM'; }
+function editarItemLista(i){ const cab=cabecalhoLista(produtoSelecionadoLista()); const it=cab.itens[i]; if(!it) return; editandoItemLista=i; $('lt_codigo').value=it.codigo; $('lt_descricao').value=it.descricao; $('lt_qtd').value=it.qtd; $('lt_unidade').value=it.unidade||'UN'; $('lt_obs').value=it.obs||''; $('btnSalvarLt').textContent='✅ SALVAR ALTERAÇÃO'; $('lt_codigo').focus(); }
+function excluirItemLista(i){ const cod=produtoSelecionadoLista(); const cab=cabecalhoLista(cod); const it=cab.itens[i]; if(!it) return; if(!confirm('Excluir "'+it.descricao+'" da lista técnica?')) return; cab.itens.splice(i,1); salvarListasTecnicas(); renderListaTecnica(); }
+function renderListaTecnica(){
+  const el=$('listaLt'); if(!el) return; const cod=produtoSelecionadoLista(); const cab=cod?cabecalhoLista(cod):{itens:[]};
+  const busca=norm(($('buscaLt')||{}).value||'');
+  const f=cab.itens.map((it,i)=>({...it,idx:i})).filter(it=>!busca||it.codigo.includes(busca)||it.descricao.includes(busca)||(it.obs||'').includes(busca));
+  if($('countLt')) $('countLt').textContent=f.length+' item(ns) • Total da lista: '+cab.itens.length;
+  if($('vazioLt')) $('vazioLt').style.display=f.length?'none':'block';
+  el.innerHTML=f.map(it=>`<tr><td>${it.codigo}</td><td>${it.descricao}</td><td>${String(it.qtd).replace('.',',')}</td><td>${it.unidade||'UN'}</td><td>${it.obs||'—'}</td><td><div class="acao"><button class="green" onclick="etiquetaItemLista(${it.idx})">🏷️ ETIQUETA</button><button class="ghost" onclick="editarItemLista(${it.idx})">✏️ EDITAR</button><button class="red" onclick="excluirItemLista(${it.idx})">🗑 EXCLUIR</button></div></td></tr>`).join('');
+}
+function exportarListaTecnica(){
+  const cod=produtoSelecionadoLista(); if(!cod){ alert('Selecione o produto primeiro.'); return; }
+  const cab=cabecalhoLista(cod); const prod=produtos.find(p=>p.codigo===cod)||{};
+  const linhas=[cod+' '+(prod.descricao||''),'CODIGO;MATERIAL;APLIC'];
+  cab.itens.forEach(it=>linhas.push([it.codigo,it.descricao,String(it.qtd).replace('.',',')].join(';')));
+  const blob=new Blob(['\ufeff'+linhas.join('\n')],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='lista_tecnica_'+cod+'.csv'; a.click();
+}
+function imprimirListaTecnica(){ const cod=produtoSelecionadoLista(); if(!cod){ alert('Selecione o produto primeiro.'); return; } window.print(); }
+/* Importação: 1ª linha produto, 2ª cabeçalho, demais CODIGO | MATERIAL | APLIC(qtd) */
+function importarListaTecnica(input){
+  const file=input.files[0]; if(!file) return; const msg=$('msgImportLt'); const nome=file.name.toLowerCase();
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      let linhas=[];
+      if(nome.endsWith('.csv')){ linhas=String(e.target.result).split(/\r?\n/).map(l=>l.split(';').length>1?l.split(';'):l.split(',')); }
+      else{ const wb=XLSX.read(e.target.result,{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]]; linhas=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}); }
+      linhas=linhas.map(r=>(r||[]).map(c=>String(c??'').trim())).filter(r=>r.some(c=>c!==''));
+      if(linhas.length<3) throw new Error('Planilha curta demais. Precisa: produto + cabeçalho + itens.');
+      const primeira=linhas[0].filter(Boolean).join(' ').trim().split(/\s+/);
+      const codProd=(primeira[0]||'').toUpperCase(); const descProd=primeira.slice(1).join(' ').toUpperCase();
+      if(!codProd) throw new Error('Não achei o código do produto na 1ª linha.');
+      let ini=1; for(let i=1;i<Math.min(linhas.length,4);i++){ const txt=linhas[i].join(' ').toUpperCase(); if(txt.includes('CODIGO')&&txt.includes('MATERIAL')){ ini=i+1; break; } }
+      let prod=produtos.find(p=>p.codigo===codProd);
+      if(!prod){ prod={codigo:codProd, descricao:descProd||codProd}; produtos.push(prod); try{ if(typeof persistirCad==='function') persistirCad(); else if(typeof renderCad==='function') renderCad(); }catch(err){} }
+      else if(descProd && !prod.descricao){ prod.descricao=descProd; }
+      const substituir=$('lt_substituir')&&$('lt_substituir').checked;
+      const cab=cabecalhoLista(codProd); if(substituir) cab.itens=[];
+      let novos=0, atualizados=0;
+      for(let i=ini;i<linhas.length;i++){
+        const codigo=(linhas[i][0]||'').toUpperCase(), material=(linhas[i][1]||'').toUpperCase();
+        let qtd=parseFloat(String(linhas[i][2]||'').replace(',','.'));
+        if(!codigo||!material) continue; if(!(qtd>0)) qtd=1;
+        const ex=cab.itens.find(it=>it.codigo===codigo);
+        if(ex){ Object.assign(ex,{descricao:material,qtd,unidade:ex.unidade||'UN'}); atualizados++; }
+        else{ cab.itens.push({id:Date.now()+'_'+Math.floor(Math.random()*1000)+'_'+i,codigo,descricao:material,qtd,unidade:'UN',obs:''}); novos++; }
+      }
+      salvarListasTecnicas();
+      const sel=$('lt_produto'); if(sel){ carregarSelectProdutosLista(); sel.value=codProd; carregarSelectProdutosLista(); }
+      renderListaTecnica();
+      msg.textContent='✅ Importado: '+codProd+' — '+(descProd||'')+' | '+novos+' novo(s), '+atualizados+' atualizado(s). Total: '+cab.itens.length+'.'; msg.style.color='#1a9a4b';
+    }catch(err){ msg.textContent='❌ Erro ao importar: '+err.message; msg.style.color='#d92d20'; console.error(err); }
+    input.value='';
+  };
+  if(nome.endsWith('.csv')) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+}
+/* ---------- ETIQUETA COM QR CODE DO ITEM ---------- */
+function htmlEtiquetaLt(it, codProd){
+  const prod=produtos.find(p=>p.codigo===codProd)||{};
+  const conteudo=it.codigo+' | '+it.descricao; // o que o QR Code carrega ao bipar
+  const qr=(typeof qrSVG==='function')?qrSVG(conteudo):'';
+  return `<div class="etq-lt"><div class="qr">${qr}</div><div class="info"><div class="prod">PRODUTO: ${codProd} — ${prod.descricao||''}</div><div class="cod">${it.codigo}</div><div class="desc">${it.descricao}</div><div class="qtd">QTD: ${String(it.qtd).replace('.',',')} ${it.unidade||'UN'}</div>${it.obs?`<div class="obs">APLIC: ${it.obs}</div>`:''}</div></div>`;
+}
+function etiquetaItemLista(i){
+  const codProd=produtoSelecionadoLista(); const cab=cabecalhoLista(codProd); const it=cab.itens[i]; if(!it) return;
+  etiquetaAtualLt=it;
+  $('previewEtqLt').innerHTML=htmlEtiquetaLt(it, codProd);
+  $('qrConteudoLt').textContent=it.codigo+' | '+it.descricao;
+  const m=$('modalEtqLt'); if(m) m.style.display='flex';
+}
+function fecharModalEtqLt(){ const m=$('modalEtqLt'); if(m) m.style.display='none'; }
+function imprimirEtiquetaAtualLt(){
+  if(!etiquetaAtualLt) return; document.body.classList.add('imprimindo-lt');
+  const area=$('areaImpressaoLt'); area.innerHTML=htmlEtiquetaLt(etiquetaAtualLt, produtoSelecionadoLista());
+  fecharModalEtqLt(); setTimeout(()=>window.print(), 100);
+}
+function imprimirTodasEtiquetasLt(){
+  document.body.classList.add('imprimindo-lt');
+  const codProd=produtoSelecionadoLista(); if(!codProd){ alert('Selecione o produto primeiro.'); return; }
+  const cab=cabecalhoLista(codProd); if(!cab.itens.length){ alert('Esta lista técnica não tem itens.'); return; }
+  if(!confirm('Imprimir '+cab.itens.length+' etiqueta(s) — uma por item da lista?')) return;
+  const area=$('areaImpressaoLt'); area.innerHTML=cab.itens.map(it=>htmlEtiquetaLt(it, codProd)).join('');
+  setTimeout(()=>window.print(), 100);
+}
+window.addEventListener('afterprint', ()=>document.body.classList.remove('imprimindo-lt'));
+window.salvarItemLista=salvarItemLista; window.cancelarEdicaoItemLista=cancelarEdicaoItemLista; window.salvarCabecalhoLista=salvarCabecalhoLista; window.exportarListaTecnica=exportarListaTecnica; window.imprimirListaTecnica=imprimirListaTecnica; window.trocarProdutoLista=trocarProdutoLista; window.editarItemLista=editarItemLista; window.excluirItemLista=excluirItemLista; window.renderListaTecnica=renderListaTecnica; window.importarListaTecnica=importarListaTecnica; window.etiquetaItemLista=etiquetaItemLista; window.fecharModalEtqLt=fecharModalEtqLt; window.imprimirEtiquetaAtualLt=imprimirEtiquetaAtualLt; window.imprimirTodasEtiquetasLt=imprimirTodasEtiquetasLt;
+
 /* ---------- SINCRONIZAÇÃO FIREBASE ---------- */
 if(firebaseOK && db){
   db.ref('.info/connected').on('value', snap => {
@@ -663,16 +853,41 @@ if(firebaseOK && db){
   db.ref('cadastro_nc/usuarios').on('value', snap => {
     const dados=snap.val(); usuariosCarregadosDaNuvem=true;
     if(Array.isArray(dados) && dados.length){
-      ultimoUsuariosEnviado=JSON.stringify(dados);
       const locais=carregarUsuarios();
-      // A nuvem vence, mas nunca perde o admin
-      const temAdmin=dados.some(u=>u.email==='kenedy.santos@elgin.com.br');
-      const final = temAdmin ? dados : [locais.find(u=>u.email==='kenedy.santos@elgin.com.br')].filter(Boolean).concat(dados);
-      if(JSON.stringify(final)!==JSON.stringify(locais)){ try{ localStorage.setItem(KEY_USERS, JSON.stringify(final)); }catch(e){} renderUsuarios(); aplicarPermissoesNaTela(); }
+      // CORREÇÃO BUG "não salva": a nuvem NÃO pode vencer sempre.
+      // Se o usuário acabou de ser cadastrado aqui, o snapshot inicial da nuvem
+      // ainda vem com a lista ANTIGA e apagava o novo usuário do localStorage.
+      // Agora faz MERGE por e-mail: união nuvem + local, local vence em conflito.
+      const mapa=new Map();
+      dados.forEach(u=>{ if(u && u.email) mapa.set(String(u.email).toLowerCase(), u); });
+      locais.forEach(u=>{ if(u && u.email) mapa.set(String(u.email).toLowerCase(), u); });
+      const final=[...mapa.values()];
+      // Garante o admin mesmo se a nuvem vier sem ele
+      if(!final.some(u=>u.email==='kenedy.santos@elgin.com.br')){
+        const adm=locais.find(u=>u.email==='kenedy.santos@elgin.com.br');
+        if(adm) final.unshift(adm);
+      }
+      ultimoUsuariosEnviado=JSON.stringify(final);
+      if(JSON.stringify(final)!==JSON.stringify(locais)){ try{ localStorage.setItem(KEY_USERS, JSON.stringify(final)); }catch(e){} }
+      // Se o merge criou usuários que a nuvem ainda não tem, devolve para a nuvem
+      if(final.length>dados.length){ salvarFirebase('cadastro_nc/usuarios', final); }
+      renderUsuarios(); aplicarPermissoesNaTela();
     } else if(dados===null){
       // Nuvem vazia: envia o que tem local (admin)
       const locais=carregarUsuarios(); if(locais.length) salvarFirebase('cadastro_nc/usuarios', locais);
     }
+  });
+  db.ref('cadastro_nc/listas_tecnicas').on('value', snap => {
+    const dados=snap.val(); if(!dados || typeof dados!=='object') return;
+    Object.keys(dados).forEach(cod=>{
+      const nuvem=dados[cod]||{}; const local=cabecalhoLista(cod);
+      const mapa=new Map(); (nuvem.itens||[]).forEach(it=>{ if(it&&it.id) mapa.set(it.id,it); });
+      local.itens.forEach(it=>{ if(it&&it.id) mapa.set(it.id,it); });
+      listasTecnicas[cod]={revisao:local.revisao||nuvem.revisao||'', responsavel:local.responsavel||nuvem.responsavel||'', itens:[...mapa.values()]};
+    });
+    ultimoLtEnviado=JSON.stringify(listasTecnicas);
+    try{ localStorage.setItem(KEY_LT, JSON.stringify(listasTecnicas)); }catch(e){}
+    if(telaAtual==='lista'){ carregarSelectProdutosLista(); renderListaTecnica(); }
   });
   db.ref('cadastro_nc/backups_produtos').on('value', snap => { const dados=snap.val(); if(Array.isArray(dados) && dados.length){ const locais=listarBackupsLocal(); if(!locais.length){ salvarBackupsLocal(dados); } } });
   db.ref('cadastro_nc/contador_etiqueta').on('value', snap => { const v=snap.val(); if(typeof v==='number' && v>9999){ const local=parseInt(localStorage.getItem(KEY_NUM)||'9999',10); if(v>local) localStorage.setItem(KEY_NUM, String(v)); } });
@@ -707,7 +922,7 @@ try{ renderCad(); }catch(e){ console.error('renderCad:', e); }
 try{ aplicarAjuste(); }catch(e){ console.error('aplicarAjuste:', e); }
 try{ syncEtq(); }catch(e){ console.error('syncEtq init:', e); }
 // Liga os botões do menu de novo por JS - garante que clicam mesmo se o onclick inline falhar
-[['abaCad','cadastro'],['abaEtq','etiqueta'],['abaHist','historico'],['abaUsuarios','usuarios']].forEach(([id,t])=>{ const b=document.getElementById(id); if(b) b.addEventListener('click', ()=>mostrar(t)); });
+[['abaCad','cadastro'],['abaEtq','etiqueta'],['abaHist','historico'],['abaUsuarios','usuarios'],['abaLista','lista']].forEach(([id,t])=>{ const b=document.getElementById(id); if(b) b.addEventListener('click', ()=>mostrar(t)); });
 if($('numero_etiqueta') && !$('numero_etiqueta').value){ const prox=parseInt(localStorage.getItem(KEY_NUM)||'9999',10)+1; $('numero_etiqueta').value=String(prox>99999?10000:prox).padStart(5,'0'); } syncEtq();
 setInterval(()=>{ if(_pendenteAuto) salvarTudoAutomatico(); }, 10000);
 window.addEventListener('online', ()=>{ agendarAutoSave(); });
@@ -716,6 +931,7 @@ window.addEventListener('beforeunload', ()=>{
   if(_pendenteAuto){
     try{ fetch(FIREBASE_URL+'cadastro_nc/produtos.json',{method:'PUT',body:JSON.stringify(produtos),keepalive:true}); }catch(e){}
     try{ fetch(FIREBASE_URL+'cadastro_nc/historico_impressao.json',{method:'PUT',body:JSON.stringify(historico),keepalive:true}); }catch(e){}
+    try{ fetch(FIREBASE_URL+'cadastro_nc/usuarios.json',{method:'PUT',body:JSON.stringify(carregarUsuarios()),keepalive:true}); }catch(e){}
   }
 });
 if(usuarioAtual()) mostrar('cadastro');
