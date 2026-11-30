@@ -67,18 +67,18 @@ tr:hover td{background:#f7f9fb}
   .etiqueta{margin:0!important;position:absolute!important;left:0!important;top:0!important}
 }
 
-.etq-lt{width:100mm;height:60mm;background:#fff;border:1px solid #333;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;padding:3mm 4mm;font-family:Arial,sans-serif;color:#111;text-align:center}
-.etq-lt .qr{width:15mm;height:15mm;flex-shrink:0}
-.etq-lt .info{flex:0 1 auto;min-width:0;width:100%}
-.etq-lt .prod{font-size:9px;color:#555;font-weight:700}
-.etq-lt .cod{font-size:15px;font-weight:900;word-break:break-all;line-height:1.1}
-.etq-lt .desc{font-size:11px;font-weight:700;line-height:1.2;margin-top:1mm;word-break:break-word}
-.etq-lt .qtd{font-size:12px;font-weight:900;margin-top:1mm}
-.etq-lt .obs{font-size:9px;color:#333;margin-top:1mm;word-break:break-word}
+.etq-lt{width:90mm;height:60mm;background:#fff;border:1px solid #333;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;padding:3mm 4mm;font-family:Arial,sans-serif;color:#111;text-align:center}
+.etq-lt .qr{width:15mm;height:15mm;flex-shrink:0;margin:0 auto}
+.etq-lt .info{flex:0 1 auto;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.etq-lt .prod{font-size:9px;color:#555;font-weight:700;text-align:center}
+.etq-lt .cod{font-size:15px;font-weight:900;word-break:break-all;line-height:1.1;text-align:center}
+.etq-lt .desc{font-size:11px;font-weight:700;line-height:1.2;margin-top:1mm;word-break:break-word;text-align:center}
+.etq-lt .qtd{font-size:12px;font-weight:900;margin-top:1mm;text-align:center}
+.etq-lt .obs{font-size:9px;color:#333;margin-top:1mm;word-break:break-word;text-align:center}
 #modalEtqLt{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999;padding:16px}
 #areaImpressaoLt{display:none}
 @media print{
-  @page{size:100mm 60mm;margin:0}
+  @page{size:90mm 60mm;margin:0}
   body.imprimindo-lt *{visibility:hidden!important}
   body.imprimindo-lt #areaImpressaoLt, body.imprimindo-lt #areaImpressaoLt *{visibility:visible!important}
   body.imprimindo-lt #areaImpressaoLt{display:block!important;position:absolute!important;left:0!important;top:0!important}
