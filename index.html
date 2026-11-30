@@ -68,7 +68,7 @@ tr:hover td{background:#f7f9fb}
 }
 
 .etq-lt{width:100mm;height:60mm;background:#fff;border:1px solid #333;position:relative;overflow:hidden;display:flex;gap:4mm;padding:4mm;font-family:Arial,sans-serif;color:#111}
-.etq-lt .qr{width:30mm;height:30mm;flex-shrink:0}
+.etq-lt .qr{width:15mm;height:15mm;flex-shrink:0}
 .etq-lt .info{flex:1;min-width:0}
 .etq-lt .prod{font-size:9px;color:#555;font-weight:700}
 .etq-lt .cod{font-size:15px;font-weight:900;word-break:break-all;line-height:1.1}
@@ -780,7 +780,6 @@ function importarListaTecnica(input){
   };
   if(nome.endsWith('.csv')) reader.readAsText(file); else reader.readAsArrayBuffer(file);
 }
-/* ---------- ETIQUETA COM QR CODE DO ITEM ---------- */
 function htmlEtiquetaLt(it, codProd){
   const prod=produtos.find(p=>p.codigo===codProd)||{};
   const conteudo=it.codigo+' | '+it.descricao;
