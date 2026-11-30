@@ -70,7 +70,7 @@ tr:hover td{background:#f7f9fb}
 .etq-lt{width:90mm;height:60mm;background:#fff;border:1px solid #333;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;padding:3mm 4mm;font-family:Arial,sans-serif;color:#111;text-align:center}
 .etq-lt .qr{width:15mm;height:15mm;flex-shrink:0;margin:0 auto}
 .etq-lt .info{flex:0 1 auto;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.etq-lt .prod{font-size:9px;color:#555;font-weight:700;text-align:center}
+.etq-lt .prod{font-size:13px;color:#111;font-weight:900;text-align:center;line-height:1.2}
 .etq-lt .cod{font-size:15px;font-weight:900;word-break:break-all;line-height:1.1;text-align:center}
 .etq-lt .desc{font-size:11px;font-weight:700;line-height:1.2;margin-top:1mm;word-break:break-word;text-align:center}
 .etq-lt .qtd{font-size:12px;font-weight:900;margin-top:1mm;text-align:center}
@@ -223,7 +223,7 @@ tr:hover td{background:#f7f9fb}
 <div id="vazioLt" class="empty">Nenhum item nesta lista técnica ainda.</div>
 </div>
 </section>
-<div id="modalEtqLt"><div class="card" style="max-width:520px;width:100%"><h2>🏷️ Etiqueta do item</h2><div id="previewEtqLt" style="display:flex;justify-content:center"></div><div class="btns"><button class="primary" onclick="imprimirEtiquetaAtualLt()">🖨️ IMPRIMIR ETIQUETA</button><button class="ghost" onclick="fecharModalEtqLt()">Fechar</button></div><p class="hint">O QR Code carrega <b>código + descrição</b> do item. Ao bipar, o leitor lê: <span id="qrConteudoLt"></span></p></div></div>
+<div id="modalEtqLt"><div class="card" style="max-width:520px;width:100%"><h2>🏷️ Etiqueta do item</h2><div id="previewEtqLt" style="display:flex;justify-content:center"></div><div class="btns"><button class="primary" onclick="imprimirEtiquetaAtualLt()">🖨️ IMPRIMIR ETIQUETA</button><button class="ghost" onclick="fecharModalEtqLt()">Fechar</button></div><p class="hint">O QR Code carrega <b>somente o código</b> do item. Ao bipar, o leitor lê: <span id="qrConteudoLt"></span></p></div></div>
 <div id="areaImpressaoLt"></div>
 
 <section id="tela-usuarios" style="display:none">
@@ -782,7 +782,7 @@ function importarListaTecnica(input){
 }
 function htmlEtiquetaLt(it, codProd){
   const prod=produtos.find(p=>p.codigo===codProd)||{};
-  const conteudo=it.codigo+' | '+it.descricao;
+  const conteudo=it.codigo; // QR Code carrega SOMENTE o código
   const qr=(typeof qrSVG==='function')?qrSVG(conteudo):'';
   return `<div class="etq-lt"><div class="info"><div class="prod">PRODUTO: ${codProd} — ${prod.descricao||''}</div><div class="cod">${it.codigo}</div><div class="desc">${it.descricao}</div><div class="qtd">QTD APLICADA: ${String(it.qtd).replace('.',',')} ${it.unidade||'UN'}</div>${it.obs?`<div class="obs">APLIC: ${it.obs}</div>`:''}</div><div class="qr">${qr}</div></div>`;
 }
@@ -790,7 +790,7 @@ function etiquetaItemLista(i){
   const codProd=produtoSelecionadoLista(); const cab=cabecalhoLista(codProd); const it=cab.itens[i]; if(!it) return;
   etiquetaAtualLt=it;
   $('previewEtqLt').innerHTML=htmlEtiquetaLt(it, codProd);
-  $('qrConteudoLt').textContent=it.codigo+' | '+it.descricao;
+  $('qrConteudoLt').textContent=it.codigo;
   const m=$('modalEtqLt'); if(m) m.style.display='flex';
 }
 function fecharModalEtqLt(){ const m=$('modalEtqLt'); if(m) m.style.display='none'; }
