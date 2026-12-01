@@ -76,6 +76,7 @@ tr:hover td{background:#f7f9fb}
 .etq-lt .desc{font-size:11px;font-weight:700;line-height:1.2;margin-top:1mm;word-break:break-word;text-align:center}
 .etq-lt .qtd{font-size:12px;font-weight:900;margin-top:1mm;text-align:center}
 .etq-lt .obs{font-size:9px;color:#333;margin-top:1mm;word-break:break-word;text-align:center}
+.etq-lt .particao{font-size:11px;font-weight:900;text-align:center;line-height:1.1;margin-top:1mm}
 #modalEtqLt{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:99999;padding:16px}
 #areaImpressaoLt{display:none}
 @media print{
@@ -788,7 +789,7 @@ function htmlEtiquetaLt(it, codProd){
   const prod=produtos.find(p=>p.codigo===codProd)||{};
   const conteudo=it.codigo; // QR Code carrega SOMENTE o código
   const qr=(typeof qrSVG==='function')?qrSVG(conteudo):'';
-  return `<div class="etq-lt"><img class="logo-lt" src="${LOGO_ELGIN_LT}" alt="Elgin"><div class="info"><div class="prod">PRODUTO: ${codProd} — ${prod.descricao||''}</div><div class="cod">${it.codigo}</div><div class="desc">${it.descricao}</div><div class="qtd">QTD APLICADA: ${String(it.qtd).replace('.',',')} ${it.unidade||'UN'}</div>${it.obs?`<div class="obs">APLIC: ${it.obs}</div>`:''}</div><div class="qr">${qr}</div></div>`;
+  return `<div class="etq-lt"><img class="logo-lt" src="${LOGO_ELGIN_LT}" alt="Elgin"><div class="info"><div class="prod">PRODUTO: ${codProd} — ${prod.descricao||''}</div><div class="cod">${it.codigo}</div><div class="desc">${it.descricao}</div><div class="qtd">QTD APLICADA: ${String(it.qtd).replace('.',',')} ${it.unidade||'UN'}</div>${it.obs?`<div class="obs">APLIC: ${it.obs}</div>`:''}</div><div class="qr">${qr}</div><div class="particao">PARTIÇÃO DE LOTE</div></div>`;
 }
 function etiquetaItemLista(i){
   const codProd=produtoSelecionadoLista(); const cab=cabecalhoLista(codProd); const it=cab.itens[i]; if(!it) return;
